@@ -152,6 +152,44 @@ body{background:transparent}
 .enter .board .tile{animation:rise .45s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(.15s + var(--ti,0)*.05s)}
 .enter .modal{animation:fadein .2s both}
 .enter .modal .sheet{animation:sheetin .35s cubic-bezier(.2,1.2,.4,1) both}
+/* ---- themes ---- */
+[data-th=ocean]{--pink:#bfe3ff;--sun:#c6f3ec;--mint:#c9f0dd;--shadow:#cfe0f0}
+[data-th=ocean] #bg{background:linear-gradient(160deg,#e8f7ff,#f4fcff 45%,#e6f3ff)}
+[data-th=ocean] #bg .b1{background:radial-gradient(circle,#b9e4ff 0,rgba(185,228,255,0) 65%)}[data-th=ocean] #bg .b2{background:radial-gradient(circle,#bff3ee 0,rgba(191,243,238,0) 65%)}[data-th=ocean] #bg .b3{background:radial-gradient(circle,#cfdcff 0,rgba(207,220,255,0) 65%)}[data-th=ocean] #bg .b4{background:radial-gradient(circle,#d8fff2 0,rgba(216,255,242,0) 65%)}
+[data-th=jungle]{--pink:#c9efb9;--sun:#fff0a8;--mint:#b6ebc8;--shadow:#d3e6cc}
+[data-th=jungle] #bg{background:linear-gradient(160deg,#f2fbe8,#fbfff4 45%,#eaf7e2)}
+[data-th=jungle] #bg .b1{background:radial-gradient(circle,#c8f0b0 0,rgba(200,240,176,0) 65%)}[data-th=jungle] #bg .b2{background:radial-gradient(circle,#fff1a6 0,rgba(255,241,166,0) 65%)}[data-th=jungle] #bg .b3{background:radial-gradient(circle,#a9e6c3 0,rgba(169,230,195,0) 65%)}[data-th=jungle] #bg .b4{background:radial-gradient(circle,#ffd9a8 0,rgba(255,217,168,0) 65%)}
+[data-th=sunset]{--pink:#ffcfb8;--sun:#ffe09c;--mint:#ffd6e6;--shadow:#f0d8cf}
+[data-th=sunset] #bg{background:linear-gradient(160deg,#fff2e6,#fff8f2 45%,#ffeef3)}
+[data-th=sunset] #bg .b1{background:radial-gradient(circle,#ffc9a8 0,rgba(255,201,168,0) 65%)}[data-th=sunset] #bg .b2{background:radial-gradient(circle,#ffc2d9 0,rgba(255,194,217,0) 65%)}[data-th=sunset] #bg .b3{background:radial-gradient(circle,#e3c8ff 0,rgba(227,200,255,0) 65%)}[data-th=sunset] #bg .b4{background:radial-gradient(circle,#ffe8a0 0,rgba(255,232,160,0) 65%)}
+[data-th=galaxy]{--pink:#dccbff;--sun:#ffe0f4;--mint:#cfe0ff;--shadow:#ddd4f2}
+[data-th=galaxy] #bg{background:linear-gradient(160deg,#f1ecff,#faf8ff 45%,#ece8ff)}
+[data-th=galaxy] #bg .b1{background:radial-gradient(circle,#d6c4ff 0,rgba(214,196,255,0) 65%)}[data-th=galaxy] #bg .b2{background:radial-gradient(circle,#c4d4ff 0,rgba(196,212,255,0) 65%)}[data-th=galaxy] #bg .b3{background:radial-gradient(circle,#ffc8ec 0,rgba(255,200,236,0) 65%)}[data-th=galaxy] #bg .b4{background:radial-gradient(circle,#fff0b8 0,rgba(255,240,184,0) 65%)}
+[data-th=blocky]{--pink:#c8ecb0;--sun:#ffe08a;--mint:#bfe6a0;--shadow:#c9d8c0}
+[data-th=blocky] #bg{background:linear-gradient(180deg,#bfe4ff,#e6f6ff 70%,#f3fbff)}
+[data-th=blocky] #bg::before{background-image:linear-gradient(#ffffffb0,#ffffffb0),linear-gradient(#ffffffb0,#ffffffb0);background-size:120px 26px,80px 20px;background-position:10% 12%,70% 22%;background-repeat:no-repeat;animation:clouds 60s linear infinite;inset:0}
+[data-th=blocky] #bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(#6cc444 0 12px,#56a832 12px 16px,#8b5a2b 16px);background-size:100% 100%;box-shadow:inset 0 -4px 0 #7a4e24}
+[data-th=blocky] #bg .blob{opacity:.35}
+@keyframes clouds{from{background-position:-10% 12%,120% 22%}to{background-position:110% 12%,-20% 22%}}
+.th-candy{background:linear-gradient(160deg,#fff,#ffe1ee)}.th-ocean{background:linear-gradient(160deg,#fff,#d6eeff)}.th-jungle{background:linear-gradient(160deg,#fff,#dcf5cc)}.th-sunset{background:linear-gradient(160deg,#fff,#ffdcc8)}.th-galaxy{background:linear-gradient(160deg,#fff,#e6dcff)}.th-blocky{background:linear-gradient(#bfe4ff 60%,#6cc444 60%)}
+.ths{grid-template-columns:repeat(6,1fr)}.ths .pack{font-size:14px}.ths .pe{font-size:28px}
+@media(max-width:520px){.ths{grid-template-columns:repeat(3,1fr)}}
+/* ---- surprise box + stickers ---- */
+.gift{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(135deg,#ffe08a,#ffb3cf);font-weight:800;font-size:21px;color:#1f2a5c;padding:8px;box-shadow:4px 4px 0 var(--shadow);animation:giftpulse 1.4s ease-in-out infinite}
+.gift .gb{font-size:34px;display:inline-block;animation:wiggle 1s ease-in-out infinite}
+@keyframes giftpulse{50%{transform:scale(1.03);box-shadow:4px 4px 0 var(--shadow),0 0 22px 4px rgba(255,200,80,.6)}}
+.lvc.box{position:relative}
+.bx{font-size:96px;line-height:1.1;animation:bxshake .9s ease-in-out both}
+.bxs{font-size:96px;line-height:1.1;margin-top:-108px;animation:bxpop .6s cubic-bezier(.2,1.6,.4,1) .85s both}
+.bxs .ph{width:96px;height:96px}
+@keyframes bxshake{0%,100%{transform:none}15%,45%,75%{transform:rotate(-14deg) scale(1.05)}30%,60%,90%{transform:rotate(14deg) scale(1.1)}99%{opacity:1}to{opacity:0;transform:scale(1.6)}}
+@keyframes bxpop{from{transform:scale(0) rotate(-180deg);opacity:0}}
+.lvc.box .lvt,.lvc.box .lvn,.lvc.box .sm{animation:fadein .4s .9s both}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:6px 0}
+.st{aspect-ratio:1;display:grid;place-items:center;font-size:38px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:3px 3px 0 var(--shadow);transform:rotate(var(--sr,-3deg))}
+.st:nth-child(2n){--sr:3deg}.st:nth-child(3n){--sr:-1deg}
+.st .ph{width:46px;height:46px}
+.st.no{background:repeating-linear-gradient(45deg,#f4f6fc 0 8px,#fff 8px 16px);color:var(--mut);font-weight:800;font-size:26px;border-style:dashed;box-shadow:none}
 /* ---- phone fixes ---- */
 button,label,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;overflow-x:hidden}body{overflow-x:hidden}
@@ -337,6 +375,14 @@ input[type=number]{width:80px}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.task,.bar i,.hc{transition:none}}
 @media(max-width:420px){.task{font-size:20px;padding:10px 12px;gap:10px}.task .ic{font-size:32px}.badge{width:92px;height:92px}.badge b{font-size:36px}.hero h2{font-size:19px}.dp b{font-size:17px}.nav{width:30px}.home{grid-template-columns:1fr 1fr}.hc .hav{width:76px;height:76px;font-size:40px}.hc .hn{font-size:20px}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd3e2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Chores">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div class="par"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div></div>
@@ -489,13 +535,29 @@ const PXU=v=>{const k=v.slice(3);if(!PXD[k])return"";if(!PXC[k])try{PXC[k]=PXD[k
   addEventListener("pointermove",e=>{if(raf||e.pointerType!=="mouse")return;raf=requestAnimationFrame(()=>{raf=0;par.style.transform=`translate(${(e.clientX/innerWidth-.5)*-30}px,${(e.clientY/innerHeight-.5)*-30}px)`})},{passive:true})}
 function fmt(s,o){try{return new Intl.DateTimeFormat("en-GB",o).format(parse(s))}catch(e){return s}}
 function seed(){const mk=(ic,nm,days,pts)=>({id:uid(),ic,nm,days:days||[],pts:pts||1});return{kids:[{id:uid(),name:"Kid 1",av:"👤",color:0,spent:0,tasks:[mk("🛏️","Make your bed"),mk("🪥","Brush your teeth"),mk("🐱","Feed the cat"),mk("🎒","Pack school bag",[0,1,2,3,4]),mk("🧹","Clean your room",[6,3],2)]}],rewards:[{id:uid(),ic:"🍦",nm:"Ice cream",cost:10}],done:{},log:[]}}
-function fix(s){s.log=s.log||[];s.rewards=s.rewards||[];s.done=s.done||{};return s}
+function fix(s){s.log=s.log||[];s.rewards=s.rewards||[];s.done=s.done||{};s.box=s.box||{};return s}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.kids&&s.kids.length)return fix(s)}}catch(e){}return seed()}
 let ref=null,tm=0,lastJ="",bt=0;
+/* family sync settings (website + PC app; the Claude link has its own sync) */
+const FB_URL="";
+const FBRE=/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/;
+const FB={url:"",code:"",ask:"",msg:"",last:"",t:0,err:false,dirty:false,es:null,tm:0};
+try{Object.assign(FB,JSON.parse(localStorage.getItem("kc.fb")||"{}"))}catch(e){}FB.ask="";FB.msg="";FB.dirty=false;
+const fbSave=()=>{try{localStorage.setItem("kc.fb",JSON.stringify({url:FB.url,code:FB.code,last:FB.last,t:FB.t}))}catch(e){}};
+const fbBase=()=>FB.url||FB_URL;
+const fbOn=()=>!window.claude&&!!fbBase()&&!!FB.code;
+const fbPath=c=>`${fbBase()}/families/${c}.json`;
+const fbNorm=s=>{const x=String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return x.length===12?x.slice(0,4)+"-"+x.slice(4,8)+"-"+x.slice(8):""};
+const fbLink=()=>{const u=/^https?:/.test(location.protocol)&&!/^(127\.|localhost)/.test(location.hostname)?location.origin+location.pathname:"https://goat-launcher.github.io/my-chores/";return u+"#join="+FB.code};
+function syncPanel(){let b;
+  if(!fbBase())b=`<div class="mut">To keep phones, iPads and computers in sync, a free sync database is needed first. Paste its address here:</div><div class="row"><input type="url" id="fburl" placeholder="https://….firebaseio.com"><button class="sm" data-a="fburl">Save</button></div>`;
+  else if(!FB.code)b=`<div class="row"><button class="sm" data-a="fbstart">🚀 Start family sync</button></div><div class="mut" style="margin-top:8px">Already started on another device? Enter its code:</div><div class="row"><input type="text" id="fbcode" placeholder="ABCD-EFGH-JKLM" autocapitalize="characters" autocomplete="off"><button class="sm" data-a="fbjoin">Join</button></div>`;
+  else b=`<div>Family code: <b class="fbc">${esc(FB.code)}</b></div><div class="row" style="margin-top:8px"><button class="sm" data-a="fbcopy">🔗 Copy link for other devices</button><button class="sm warn" data-a="fbstop">Stop sync here</button></div><div class="mut">Open the link on each phone, iPad or computer, or type the code under "Join".</div>`;
+  return`<div class="panel"><h4>🔄 Sync devices</h4>${b}${FB.msg?`<div class="mut" style="margin-top:6px">${esc(FB.msg)}</div>`:""}</div>`}
 const api=()=>window.pywebview&&window.pywebview.api;
 function autosave(){clearTimeout(bt);bt=setTimeout(()=>{try{const a=api();if(a&&a.autosave)a.autosave(JSON.stringify(S))}catch(e){}},800)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push();autosave()}
-function push(){if(!ref)return;clearTimeout(tm);tm=setTimeout(()=>{lastJ=JSON.stringify(S);ref.set({json:lastJ}).catch(()=>{})},400)}
+function push(){fbPush();if(!ref)return;clearTimeout(tm);tm=setTimeout(()=>{lastJ=JSON.stringify(S);ref.set({json:lastJ}).catch(()=>{})},400)}
 let S=load(),sel=S.kids[0].id,page="home",selDate=today(),weekOff=0,view="day",parent=false,gate=null,wrong=false,newDays=ALL.slice(),pend="",wipe=[],imp=null,pmsg="",bmsg="",pick=null,pickMsg="",justDone="",lastKey="",enterT=0,sndOpen=false,sndMsg="";
 const newIc={nt:TI[0],nr:RI[0],nk:AV[0]};
 const kid=()=>S.kids.find(k=>k.id===sel)||S.kids[0];
@@ -530,7 +592,7 @@ function boardHtml(k){
   <div class="bh"><span class="ring" style="--p:${p}"><span class="hav">${ico(k.av)}</span></span>
    <div class="bt"><div class="bn">${esc(k.name)}</div><div class="pills"><span class="pill star">⭐ ${s}</span>${lvPill(k)}${st?`<span class="pill fire">🔥 ${st} ${st===1?"day":"days"}</span>`:""}<span class="pill">${m?`${n}/${m} today`:"Free day"}</span></div></div>
    <button class="more" data-a="kid" data-id="${esc(k.id)}" aria-label="Open ${esc(k.name)}'s days and week" title="Days and week">📅</button></div>`;
-  if(all)h+=`<div class="yay">🏆 Superstar! All done today</div>`;
+  if(all)h+=(S.box||{})[k.id]===t?`<div class="yay">🏆 Superstar! All done today</div>`:`<button class="gift" data-a="box" data-k="${esc(k.id)}"><span class="gb">🎁</span> Open your surprise!</button>`;
   if(!k.tasks.length)h+=`<div class="empty">No chores yet.${parent?" Open 📅 to add some.":""}</div>`;
   else if(!m)h+=`<div class="empty">No chores today 🎈 Enjoy!</div>`;
   else h+=`<div class="tiles">${ts.map((x,i)=>{const d=isDone(k.id,t,x.id);return`<button class="tile${d?" done":""}${justDone===k.id+x.id?" pop2":""}" style="--ti:${i}" data-a="cell" data-k="${esc(k.id)}" data-id="${esc(x.id)}" data-date="${t}" aria-pressed="${d}"><span class="tp">+${x.pts||1}⭐</span><span class="ic">${ico(x.ic)}</span><span class="tn">${esc(x.nm)}</span><span class="tk" aria-hidden="true">✓</span></button>`}).join("")}</div>`;
@@ -554,6 +616,7 @@ function homeParent(){
   <div class="mut" style="margin-top:8px">New reward:</div><div class="row">${icBtn("nr","",newIc.nr)}<input type="text" id="rn" placeholder="e.g. 30 min of iPad"><input type="number" id="rc" value="10" min="1" aria-label="Stars needed"><button class="sm" data-a="ar">Add</button></div></div>
   <div class="panel"><h4>👧 New kid</h4><div class="row">${icBtn("nk","",newIc.nk)}${phBtn("nk")}<input type="text" id="kn" placeholder="Name"><button class="sm" data-a="ak">Add</button></div><div class="mut">Tap the icon for an emoji, or 📷 Photo for a picture.</div></div>
   <div class="panel"><h4>🔐 Parent PIN</h4><div class="row"><input type="password" id="pin" inputmode="numeric" maxlength="8" placeholder="${S.pin?"New PIN":"4–8 digits"}" aria-label="PIN"><button class="sm" data-a="pin">${S.pin?"Change PIN":"Set PIN"}</button>${S.pin?`<button class="sm warn" data-a="nopin">Remove PIN</button>`:""}</div><div class="mut">${pmsg?esc(pmsg):S.pin?"PIN is on. Don't forget it!":"No PIN: a times-table question guards parent mode."}</div></div>
+  ${window.claude?"":syncPanel()}
   <div class="panel"><h4>💾 Backup</h4><div class="row"><button class="sm" data-a="exp">Save backup file</button><button class="sm" data-a="imp">Load backup file</button></div>${imp?`<div class="row" style="margin-top:8px"><b>Replace everything with this backup (${imp.kids.length} ${imp.kids.length===1?"kid":"kids"})?</b><button class="sm warn" data-a="impok">Yes, replace</button><button class="sm" data-a="impno">Cancel</button></div>`:""}${bmsg?`<div class="mut">${esc(bmsg)}</div>`:""}</div>`}
 
 /* ---------- Kid page ---------- */
@@ -561,9 +624,12 @@ function dayHtml(k){
   const t=today(),ts=tasksFor(k,parse(selDate).getDay()),n=ts.filter(x=>isDone(k.id,selDate,x.id)).length,tot=ts.length,all=tot>0&&n===tot,can=canTick(selDate),st=streak(k);
   const head=all?"🎉 Great job! All done":tot===0?(selDate===t?"No chores today, enjoy! 🎈":"No chores this day"):(selDate===t?"Today: ":fmt(selDate,{weekday:"long",day:"numeric",month:"long"})+": ")+n+" of "+tot;
   let h=strip(k)+`<div class="hero"><div class="badge"><div><b>${stars(k)}</b><span>stars ⭐</span></div></div><div style="flex:1;min-width:0"><h2>${head}</h2><div class="bar"><i style="width:${tot?n/tot*100:0}%"></i></div>${st?`<div class="streak">🔥 ${st}-day streak</div>`:""}${!can?`<div class="mut">View only for this day</div>`:""}</div></div>`;
+  if(all&&selDate===t&&(S.box||{})[k.id]!==t)h+=`<button class="gift" data-a="box" data-k="${esc(k.id)}"><span class="gb">🎁</span> Open your surprise!</button>`;
   if(!k.tasks.length)h+=`<div class="empty">No chores yet. ${parent?"Add the first one below.":"Ask a parent to add some."}</div>`;
   else h+=ts.map(x=>{const d=isDone(k.id,selDate,x.id);return`<button class="task${d?" done":""}" data-a="tog" data-id="${esc(x.id)}" aria-pressed="${d}" ${can?"":"disabled"}><span class="ic">${ico(x.ic)}</span><span class="nm">${esc(x.nm)}</span><span class="pt">+${x.pts||1} ⭐</span><span class="ck">${d?"✓":""}</span></button>`}).join("");
   h+=`<h3>🎁 My Rewards</h3>`+(S.rewards.length?S.rewards.map(r=>{const p=Math.min(100,stars(k)/r.cost*100),can2=stars(k)>=r.cost;return`<div class="rw"><span class="ic">${ico(r.ic)}</span><div class="in"><b>${esc(r.nm)}</b> <span class="mut">(${r.cost} ⭐)</span><div class="bar"><i style="width:${p}%;background:var(--pink)"></i></div></div>${parent?`<button class="sm" data-a="claim" data-id="${esc(r.id)}" ${can2?"":"disabled"}>Claim</button>`:(can2?"🎉":"")}</div>`}).join(""):`<div class="empty">No rewards yet.</div>`);
+  const my=k.stk||[];
+  h+=`<h3>📒 My sticker book <span class="mut">${my.length} / ${STK.length}</span></h3><div class="stk">${my.length?my.map(s=>`<span class="st">${ico(s)}</span>`).join(""):""}${Array.from({length:Math.max(0,Math.min(8,STK.length-my.length))},()=>`<span class="st no">?</span>`).join("")}</div><div class="mut">Finish all your chores to open a surprise box and win a sticker!</div>`;
   const lg=S.log.filter(l=>l.kid===k.id).slice(-5).reverse();
   if(lg.length)h+=`<h3>📜 Rewards I got</h3><div class="panel" style="margin-top:0;border-style:solid">${lg.map(l=>`<div class="lg"><span>${ico(l.ic)}</span><span class="n">${esc(l.nm)} <span class="mut">−${l.cost} ⭐ · ${fmt(l.date,{day:"numeric",month:"short"})}</span></span>${parent?`<button class="sm warn" data-a="uc" data-id="${esc(l.id)}">Undo</button>`:""}</div>`).join("")}</div>`;
   return h}
@@ -607,6 +673,7 @@ function render(){
   const pb=document.getElementById("pb");pb.innerHTML=parent?`🔓 Parent<span class="dk"> mode</span>`:"🔒 Parents";emojify(pb);pb.className="pbtn"+(parent?" on":"");
   let h=`<nav class="kids" aria-label="Pages"><button class="kid home${page==="home"?" sel":""}" data-a="home" aria-current="${page==="home"?"page":"false"}">🏠 Home</button>${S.kids.map(x=>{const on=page==="kid"&&x.id===k.id;return`<button class="kid${on?" sel":""}" style="--kc:${kcol(x)}" data-a="kid" data-id="${esc(x.id)}" aria-current="${on?"page":"false"}"><span class="ka">${ico(x.av)}</span>${esc(x.name)}</button>`}).join("")}</nav>`;
   if(gate)h+=`<div class="panel"><h4>${S.pin?"Parents only: enter your PIN":`Parents only: what is ${gate.a} × ${gate.b}?`}</h4><div class="row"><input type="${S.pin?"password":"number"}" id="gv" inputmode="numeric" aria-label="${S.pin?"PIN":"Answer"}"><button class="sm" data-a="gate">Enter</button></div>${wrong?`<div class="mut">Wrong answer, try again</div>`:""}</div>`;
+  if(FB.ask)h+=`<div class="panel joinask"><h4>🔄 Join family sync?</h4><div>Code <b>${esc(FB.ask)}</b>. This device will show the same kids, chores and stars as your other devices.${S.kids.some(x=>Object.keys(S.done[x.id]||{}).length)?" The data on this device will be replaced.":""}</div><div class="row" style="margin-top:8px"><button class="sm" data-a="fbjoinok">Yes, join</button><button class="sm warn" data-a="fbjoinno">No</button></div></div>`;
   if(page==="home"){h+=homeHtml();if(parent)h+=homeParent()}
   else{
     h+=`<div class="tabs"><button class="pbtn${view==="day"?" on":""}" data-a="view" data-v="day">Today</button><button class="pbtn${view==="week"?" on":""}" data-a="view" data-v="week">Week</button>${(weekOff||selDate!==t)?`<button class="sm" data-a="now">Back to today</button>`:""}</div>`;
@@ -745,10 +812,14 @@ function sfx(n,o){if(mute)return;try{audio();if(AC.state==="suspended")AC.resume
 const ASND={home:"tap",kid:"tap",view:"tap",day:"tap",wk:"tap",now:"tap",nd:"tap",td:"tap",kc:"tap",at:"add",ar:"add",ak:"add",dt:"del",dr:"del",dk:"del",nopin:"del",pin:"unlock",impok:"all"};
 function setMb(){const b=document.getElementById("mb");b.textContent=mute?"🔇":"🔊";b.setAttribute("aria-pressed",String(!mute));emojify(b)}
 document.getElementById("mb").onclick=()=>{sndOpen=true;sndMsg="";sfx("open");render()};
+const THEMES={candy:["🍭","Candy"],ocean:["🐳","Ocean"],jungle:["🌴","Jungle"],sunset:["🌅","Sunset"],galaxy:["🪐","Galaxy"],blocky:["🧱","Blocky"]};
+let TH="candy";try{TH=localStorage.getItem("kc.theme")||"candy"}catch(e){}if(!THEMES[TH])TH="candy";
+const setTheme=t=>{TH=t;document.documentElement.dataset.th=t;try{localStorage.setItem("kc.theme",t)}catch(e){}};setTheme(TH);
 function soundHtml(){const ev=EVTS.map(([k,e,nm])=>{const m=SP.mine[k];return`<div class="sev"><span class="sei">${e}</span><div class="sen"><b>${nm}</b><small>${m?"🎤 "+esc(m):"Pack sound"}</small></div>
     <button class="sm" data-a="stest" data-v="${k}" aria-label="Play ${nm}">▶️</button><label class="sm sup" title="Use my own sound">📁<input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" data-snd="${k}" hidden></label>${m?`<button class="sm" data-a="sdel" data-v="${k}" aria-label="Remove my sound">🗑️</button>`:""}</div>`}).join("");
-  return`<div class="modal" data-a="sx"><div class="sheet snd" data-a="noop" role="dialog" aria-modal="true" aria-label="Sounds"><div class="row" style="justify-content:space-between"><h4 style="margin:0">🔊 Sounds</h4><button class="x" data-a="sx" aria-label="Close">✕</button></div>
+  return`<div class="modal" data-a="sx"><div class="sheet snd" data-a="noop" role="dialog" aria-modal="true" aria-label="Sounds"><div class="row" style="justify-content:space-between"><h4 style="margin:0">🔊 Sounds & 🎨 Themes</h4><button class="x" data-a="sx" aria-label="Close">✕</button></div>
   <div class="row srow"><button class="pbtn${mute?"":" on"}" data-a="smute">${mute?"🔇 Sound off":"🔊 Sound on"}</button><label class="vol">🔈<input type="range" id="svol" min="0" max="100" value="${SP.vol}" aria-label="Volume">🔊</label></div>
+  <h5>🎨 Theme</h5><div class="packs ths">${Object.entries(THEMES).map(([k,[e,nm]])=>`<button class="pack th-${k}${TH===k?" on":""}" data-a="thm" data-v="${k}"><span class="pe">${e}</span>${nm}</button>`).join("")}</div>
   <h5>Sound pack</h5><div class="packs">${Object.entries(PACKS).map(([k,[e,nm]])=>`<button class="pack${SP.pack===k?" on":""}" data-a="spk" data-v="${k}"><span class="pe">${e}</span>${nm}</button>`).join("")}</div>
   <h5>My own sounds <small class="mut">tap 📁 to use a sound file for any moment</small></h5>${sndMsg?`<div class="mut">${esc(sndMsg)}</div>`:""}<div class="sevs">${ev}</div></div></div>`}
 setMb();
@@ -772,6 +843,13 @@ function levelUp(k,L){const o=document.getElementById("lvl");
   o.innerHTML=`<div class="lvc" role="dialog" aria-label="Level up"><div class="lvb">${L.ic}</div><div class="lvt">LEVEL UP!</div><div class="lvn">${esc(k.name)} is now <b>${esc(L.nm)}</b></div><button class="sm">Yay! 🎉</button></div>`;
   o.hidden=false;emojify(o);sfx("level");confetti();buddy("Level up! 🚀");clearTimeout(o._t);o._t=setTimeout(()=>{o.hidden=true},6000)}
 document.getElementById("lvl").onclick=e=>{e.currentTarget.hidden=true};
+/* ---------- Surprise box + stickers ---------- */
+const STK=["🦄","🐉","🚀","🌈","🍩","🦖","👑","🎸","🏰","🐳","🍕","⚽","🎮","🧸","🪐","🦊","🐼","🍦","🎠","🛸"].concat(["grass","tnt","chest","diamond","sword","pickaxe","goldblock","cake","pig","cow","sheep","chick","kitty","bee","frog","panda","fox","slime","robot","emerald","apple","potion","smiley","heart"].map(x=>"px:"+x));
+function openBox(k,b){const t=today();S.box=S.box||{};if(S.box[k.id]===t)return;S.box[k.id]=t;k.stk=k.stk||[];
+  const fresh=STK.filter(s=>!k.stk.includes(s)),st=pickR(fresh.length?fresh:STK),isNew=!k.stk.includes(st);if(isNew)k.stk.push(st);
+  const star=Math.random()<.35;if(star)k.bonus=(k.bonus||0)+1;save();
+  const o=document.getElementById("lvl");o.innerHTML=`<div class="lvc box" role="dialog" aria-label="Surprise"><div class="bx">🎁</div><div class="bxs">${ico(st)}</div><div class="lvt">${isNew?"NEW STICKER!":"STICKER!"}</div><div class="lvn">${star?"…and a bonus ⭐ for "+esc(k.name)+"!":"Added to "+esc(k.name)+"'s sticker book"}</div><button class="sm">Yay! 🎉</button></div>`;
+  o.hidden=false;emojify(o);sfx("open");setTimeout(()=>{sfx("claim");confetti()},900);buddy(isNew?"Ooh, a new sticker! 📒":"Lucky you! 🍀");clearTimeout(o._t);o._t=setTimeout(()=>{o.hidden=true},7000);render()}
 /* ---------- a star flies from the chore to the star counter ---------- */
 let fly=null;
 function doFly(f){if(RM())return;const tgt=document.querySelector(`.board[data-k="${CSS.escape(f.k)}"] .pill.star`)||document.querySelector(".badge");if(!tgt)return;
@@ -856,6 +934,15 @@ document.getElementById("app").onclick=e=>{
   else if(a==="pcat"){if(pick){pick.cat=b.dataset.c;sfx("tap");render()}return}
   else if(a==="pk"){setIcon(b.dataset.v);return}
   else if(a==="pkx"){pick=null;pickMsg="";sfx("close");render();return}
+  else if(a==="fbstart"){fbStart();return}
+  else if(a==="fbjoin"){const c=fbNorm(v("fbcode"));if(!c){FB.msg="That code doesn't look right. It has 12 letters and numbers.";render();return}FB.ask=c;render();return}
+  else if(a==="fbjoinok"){const c=FB.ask;FB.ask="";fbJoin(c);return}
+  else if(a==="fbjoinno"){FB.ask="";render();return}
+  else if(a==="fbcopy"){const l=fbLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{FB.msg="Link copied ✓ Send it to your other phone or iPad."},()=>{FB.msg="Copy this link: "+l}).then(render);return}
+  else if(a==="fbstop"){fbStop();FB.msg="Sync is off on this device.";render();return}
+  else if(a==="fburl"){const u=v("fburl").trim().replace(/\/+$/,"");if(!FBRE.test(u)){FB.msg="That doesn't look like a Firebase database address.";render();return}FB.url=u;fbSave();FB.msg="Saved ✓";render();return}
+  else if(a==="thm"){setTheme(b.dataset.v);sfx("pick");buddy("Ooh, pretty! 🎨");render();return}
+  else if(a==="box"){const kk=S.kids.find(x=>x.id===b.dataset.k);if(kk)openBox(kk,b);return}
   else if(a==="sx"){sndOpen=false;sfx("close");render();return}
   else if(a==="smute"){mute=!mute;try{localStorage.setItem("kc.mute",mute?"1":"0")}catch(e){}setMb();sfx("tap");render();return}
   else if(a==="spk"){SP.pack=b.dataset.v;spSave();const m=mute;mute=false;sfx("ok",2);setTimeout(()=>sfx("all"),450);mute=m;render();return}
@@ -873,6 +960,26 @@ async function onPw(){const a=api();if(pwReady||!a||!a.load_backup)return;pwRead
   autosave();
 }catch(e){}}
 window.addEventListener("pywebviewready",onPw);onPw();
+/* ---------- Family sync for the website (Firebase Realtime Database, REST + live stream) ---------- */
+function fbStart(){if(!fbBase())return;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint32Array(12));let c="";r.forEach((x,i)=>{c+=A[x%A.length];if(i===3||i===7)c+="-"});
+  FB.code=c;fbSave();FB.msg="Sync is on! Now open the link on your other devices.";fbPut(true).then(()=>{fbListen();render()},()=>{FB.code="";fbSave();FB.msg="Couldn't reach the sync database. Check the internet and try again.";render()})}
+function fbJoin(c){if(!fbBase())return;FB.msg="Joining…";render();
+  fetch(fbPath(c)).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d||!d.json){FB.msg="No family found with that code.";render();return}
+    FB.code=c;FB.last="";FB.t=0;fbApply(d);fbSave();FB.msg="Joined ✓ This device is now synced.";fbListen();render();fbLabel()}).catch(()=>{FB.msg="Couldn't join. Check the code and the internet.";render()})}
+function fbStop(){FB.code="";FB.last="";FB.t=0;fbSave();if(FB.es){FB.es.close();FB.es=null}fbLabel()}
+function fbApply(d){if(!d||!d.json||d.json===FB.last)return false;try{const n=JSON.parse(d.json);if(!n||!n.kids||!n.kids.length)return false;S=fix(n);FB.last=d.json;FB.t=d.t||0;
+  if(!S.kids.some(k=>k.id===sel)){sel=S.kids[0].id;page="home"}try{localStorage.setItem(KEY,d.json)}catch(e){}autosave();return true}catch(e){return false}}
+function fbPut(now){const j=JSON.stringify(S);if(j===FB.last&&!now)return Promise.resolve();const t=Date.now();
+  return fetch(fbPath(FB.code),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t,json:j})}).then(r=>{if(!r.ok)throw 0;FB.last=j;FB.t=t;FB.err=false;fbSave();fbLabel()}).catch(e=>{FB.err=true;fbLabel();throw e})}
+function fbPush(){if(!fbOn())return;FB.dirty=true;clearTimeout(FB.tm);FB.tm=setTimeout(()=>fbPut().then(()=>{FB.dirty=false},()=>{setTimeout(fbPush,8000)}),500)}
+function fbPull(){if(!fbOn()||FB.dirty)return;fetch(fbPath(FB.code)).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.t>=FB.t&&!FB.dirty&&fbApply(d))render();FB.err=false;fbLabel()}).catch(()=>{FB.err=true;fbLabel()})}
+function fbListen(){if(!fbOn()||!window.EventSource)return;if(FB.es)FB.es.close();
+  const es=new EventSource(fbPath(FB.code));FB.es=es;const on=()=>fbPull();es.addEventListener("put",on);es.addEventListener("patch",on);es.onerror=()=>{FB.err=true;fbLabel()};es.onopen=()=>{FB.err=false;fbLabel()}}
+function fbLabel(){const el=document.getElementById("sy");if(!el||window.claude)return;el.textContent=fbOn()?(FB.err?"⚠️ Sync offline, will retry":"☁️ Synced across devices"):"📱 This device only";emojify(el)}
+if(!window.claude){
+  const m=location.hash.match(/join=([A-Za-z0-9-]{12,16})/);if(m){const c=fbNorm(m[1]);history.replaceState(null,"",location.pathname+location.search);if(c&&c!==FB.code&&fbBase())FB.ask=c}
+  if(fbOn()){fbPull();fbListen()}fbLabel();if(FB.ask)render();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fbPull()});setInterval(fbPull,60000)}
 (async()=>{try{
   if(!window.claude)return;const db=await claude.use("db");if(!db)return;
   const r=db.doc("chores/state");let first=true;
@@ -886,5 +993,6 @@ window.addEventListener("pywebviewready",onPw);onPw();
   },()=>{});
 }catch(e){}})();
 </script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
