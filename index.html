@@ -642,7 +642,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r
 let ref=null,tm=0,lastJ="",bt=0;
 /* ---------- Accounts + sync (website and PC app; the Claude link has its own sync) ----------
    Fill FB_CFG from the Firebase project: Project settings > Web API Key, and the Realtime Database URL. */
-const FB_CFG={apiKey:"",dbUrl:""};
+const FB_CFG={apiKey:"AIzaSyDItlkpLgYoxyDBKR7SBvBLo1f1bf2DeFU",dbUrl:"https://my-chores-1dc43-default-rtdb.firebaseio.com"};
 const AUTH_READY=!window.claude&&!!(FB_CFG.apiKey&&FB_CFG.dbUrl);
 const SITE=/github\.io$/.test(location.hostname);
 const MUST_SIGN=AUTH_READY&&SITE;               /* the website can't be used without signing in */
