@@ -199,6 +199,8 @@ body{background:transparent}
 .sgo{width:100%;font-size:21px!important;padding:10px!important;margin-top:6px;background:linear-gradient(135deg,#ffe08a,#ffb3cf)!important}
 .linkb{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:16px;margin-top:10px;padding:4px 8px}
 .smsg{margin-top:10px;font-weight:700;color:#b8262a;background:#ffeef0;border-radius:12px;padding:6px 10px}.smsg.ok{color:#1e7a4a;background:#e2f7ec}
+.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:1px}.code.big{font-size:24px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:2px 12px}
+.newcode{margin-top:8px;align-items:center}.reqs{background:#fff8e0;border:2px dashed var(--ink);border-radius:14px;padding:8px;margin:8px 0}
 /* ---- theme scenery ---- */
 #bg .deco{position:absolute;inset:0;pointer-events:none}
 #bg .deco svg,#bg .deco>div{position:absolute}
@@ -644,23 +646,49 @@ const FB_CFG={apiKey:"",dbUrl:""};
 const AUTH_READY=!window.claude&&!!(FB_CFG.apiKey&&FB_CFG.dbUrl);
 const SITE=/github\.io$/.test(location.hostname);
 const MUST_SIGN=AUTH_READY&&SITE;               /* the website can't be used without signing in */
-const FB={msg:"",last:"",t:0,err:false,dirty:false,es:null,tm:0,user:null,busy:false,mode:"in",want:false,sout:false};
+const FB={msg:"",amsg:"",last:"",t:0,err:false,dirty:false,es:null,tm:0,user:null,busy:false,mode:"in",want:false,sout:false,access:"",owner:false,members:{},reqs:{}};
 try{const a=JSON.parse(localStorage.getItem("kc.auth")||"null");if(a&&a.uid&&a.refresh)FB.user=a}catch(e){}
-try{const x=JSON.parse(localStorage.getItem("kc.fbs")||"{}");FB.last=x.last||"";FB.t=x.t||0}catch(e){}
-const fbSave=()=>{try{localStorage.setItem("kc.fbs",JSON.stringify({last:FB.last,t:FB.t}));if(FB.user)localStorage.setItem("kc.auth",JSON.stringify(FB.user));else localStorage.removeItem("kc.auth")}catch(e){}};
+try{const x=JSON.parse(localStorage.getItem("kc.fbs")||"{}");FB.last=x.last||"";FB.t=x.t||0;if(FB.user&&x.access==="ok")FB.access="ok"}catch(e){}
+const fbSave=()=>{try{localStorage.setItem("kc.fbs",JSON.stringify({last:FB.last,t:FB.t,access:FB.access}));if(FB.user)localStorage.setItem("kc.auth",JSON.stringify(FB.user));else localStorage.removeItem("kc.auth")}catch(e){}};
 const fbOn=()=>AUTH_READY&&!!FB.user;
 const AERR={EMAIL_EXISTS:"There's already an account with this email. Tap Sign in.",EMAIL_NOT_FOUND:"No account with this email.",INVALID_PASSWORD:"Wrong password.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password.",INVALID_EMAIL:"That email doesn't look right.",WEAK_PASSWORD:"The password needs at least 6 characters.",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many tries. Wait a little and try again.",MISSING_PASSWORD:"Type a password.",MISSING_EMAIL:"Type your email.",USER_DISABLED:"This account is turned off.",OPERATION_NOT_ALLOWED:"Email sign-in isn't switched on yet."};
-function signHtml(){const up=FB.mode==="up";
+function signHtml(){if(FB.mode==="code")return`<div class="signin"><div class="sbig">🎟️</div><h2>Enter your access code</h2><div class="mut">Ask the family owner for a code.</div>
+  <label class="fld">Access code<input type="text" id="acode" placeholder="ABCD-1234" autocapitalize="characters" autocomplete="off" maxlength="12"></label>
+  <button class="sm sgo" data-a="codego" ${FB.busy?"disabled":""}>${FB.busy?"Please wait…":"🔓 Let me in"}</button>${FB.msg?`<div class="smsg">${esc(FB.msg)}</div>`:""}
+  <button class="linkb" data-a="smode" data-v="in">Sign in with email instead</button>${MUST_SIGN?"":`<button class="linkb" data-a="scancel">Not now</button>`}</div>`;
+  const up=FB.mode==="up";
   return`<div class="signin"><div class="sbig">⭐</div><h2>${up?"Create your family account":"Welcome back!"}</h2><div class="mut">${up?"One account for the whole family. Use it on every phone, iPad and computer.":"Sign in to see your kids, chores and stars."}</div>
   <div class="tabs" style="justify-content:center;margin:12px 0"><button class="pbtn${up?"":" on"}" data-a="smode" data-v="in">Sign in</button><button class="pbtn${up?" on":""}" data-a="smode" data-v="up">Create account</button></div>
   <label class="fld">Email<input type="email" id="aem" autocomplete="email" inputmode="email" autocapitalize="off"></label>
   <label class="fld">Password<input type="password" id="apw" autocomplete="${up?"new-password":"current-password"}" placeholder="${up?"At least 6 characters":""}"></label>
   <button class="sm sgo" data-a="auth" ${FB.busy?"disabled":""}>${FB.busy?"Please wait…":up?"🚀 Create account":"🔓 Sign in"}</button>
   ${up?"":`<button class="linkb" data-a="forgot">Forgot password?</button>`}${FB.msg?`<div class="smsg${FB.msg.startsWith("📧")?" ok":""}">${esc(FB.msg)}</div>`:""}
+  <button class="linkb" data-a="smode" data-v="code">🎟️ Have an access code?</button>
   ${MUST_SIGN?"":`<button class="linkb" data-a="scancel">Not now</button>`}</div>`}
-function syncPanel(){if(!AUTH_READY)return"";const u=FB.user;
-  return`<div class="panel"><h4>👤 Account</h4>${u?`<div>Signed in as <b>${esc(u.email)}</b></div><div class="mut">Kids, chores and stars are saved in your account and synced to every device you sign in on.</div><div class="row" style="margin-top:8px"><button class="sm warn" data-a="sout">${FB.sout?"Tap again to sign out":"Sign out"}</button></div>`
-    :`<div class="mut">Sign in to keep this device in sync with your other phones, iPads and computers.</div><div class="row" style="margin-top:8px"><button class="sm" data-a="sshow">🔓 Sign in</button></div>`}${FB.msg&&u?`<div class="mut">${esc(FB.msg)}</div>`:""}</div>`}
+function syncPanel(){if(!AUTH_READY)return"";const u=FB.user,ok=u&&FB.access==="ok";
+  let h=`<div class="panel"><h4>👤 Account</h4>${u?`<div>Signed in ${u.anon?"with an <b>🎟️ access code</b>":`as <b>${esc(u.email)}</b>`}${FB.owner?` <span class="pill">👑 Owner</span>`:""}</div><div class="mut">${ok?"The family's kids, chores and stars are synced to every device you sign in on.":FB.access==="unverified"?"Confirm your email to start syncing.":"Waiting for the owner to give this account access."}</div><div class="row" style="margin-top:8px"><button class="sm warn" data-a="sout">${FB.sout?"Tap again to sign out":"Sign out"}</button></div>`
+    :`<div class="mut">Sign in to keep this device in sync with your other phones, iPads and computers.</div><div class="row" style="margin-top:8px"><button class="sm" data-a="sshow">🔓 Sign in</button></div>`}${FB.msg&&u?`<div class="mut">${esc(FB.msg)}</div>`:""}</div>`;
+  if(FB.owner){const M=Object.keys(FB.members||{}).map(unkey).sort(),R=Object.entries(FB.reqs||{});
+    h+=`<div class="panel"><h4>🔐 Who can get in</h4><div class="mut">Only these people can open the app. Nobody else can get in, even with the link.</div>
+    ${R.length?`<div class="reqs"><b>🙋 Asking to join</b>${R.map(([uid,r])=>`<div class="mt"><div class="top"><span class="n">${esc(r&&r.email||"?")}</span><button class="sm" data-a="reqok" data-id="${esc(uid)}">✓ Let in</button><button class="sm warn" data-a="reqno" data-id="${esc(uid)}">✕</button></div></div>`).join("")}</div>`:""}
+    <div class="mt"><div class="top"><span class="n">👑 ${esc(FB.user.email)} <span class="mut">(you)</span></span></div></div>
+    ${M.filter(e=>e!==FB.user.email.toLowerCase()).map(e=>`<div class="mt"><div class="top"><span class="n">👤 ${esc(e)}</span><button class="sm warn" data-a="memdel" data-id="${esc(e)}">${pend==="memdel"+e?"Remove?":"Remove"}</button></div></div>`).join("")}
+    <div class="row" style="margin-top:8px"><input type="email" id="memail" placeholder="their@email.com" autocapitalize="off"><button class="sm" data-a="memadd">Give access</button><button class="sm" data-a="memref" aria-label="Refresh">🔄</button></div>${FB.amsg?`<div class="mut">${esc(FB.amsg)}</div>`:""}
+    <div class="mut" style="margin-top:6px">They sign in with that email. They have to confirm it from their inbox, so nobody can pretend to be them.</div></div>`;
+    const C=Object.entries(FB.codes||{});
+    h+=`<div class="panel"><h4>🎟️ Access codes</h4><div class="mut">For someone without an email (like a kid's tablet). Make a code and give it to them: they tap "Have an access code?" and type it. Remove the code and they're out.</div>
+    ${C.map(([c,x])=>`<div class="mt"><div class="top"><span class="n">🎟️ ${esc(x&&x.name||"?")} <span class="mut code">${esc(c)}</span></span><button class="sm warn" data-a="codedel" data-id="${esc(c)}">${pend==="codedel"+c?"Remove?":"Remove"}</button></div></div>`).join("")}
+    <div class="row" style="margin-top:8px"><input type="text" id="cname" placeholder="Their name" maxlength="30"><button class="sm" data-a="codemk">Make code</button></div>
+    ${FB.newCode?`<div class="row newcode"><b class="code big">${esc(FB.newCode)}</b><button class="sm" data-a="codecopy">Copy code</button></div>`:""}${FB.cmsg?`<div class="mut">${esc(FB.cmsg)}</div>`:""}</div>`}
+  return h}
+const ekey=e=>String(e||"").trim().toLowerCase().replace(/\./g,",");
+const unkey=k=>String(k).replace(/,/g,".");
+function waitHtml(){const un=FB.access==="unverified",an=FB.user.anon;
+  return`<div class="signin"><div class="sbig">${un?"📧":"🔒"}</div><h2>${un?"Check your email":an?"Code not working":"Waiting for access"}</h2>
+  <div>${un?`We sent a link to <b>${esc(FB.user.email)}</b>. Tap it to confirm it's really you, then come back here.`:an?"This access code was removed. Ask the family owner for a new one.":`<b>${esc(FB.user.email)}</b> can't open the app yet. The family owner got your request. Ask them to let you in.`}</div>
+  <button class="sm sgo" data-a="${un?"vchk":"achk"}" ${FB.busy?"disabled":""}>${FB.busy?"Please wait…":un?"✅ I did it":"🔄 Check again"}</button>
+  ${un?`<button class="linkb" data-a="vsend">Send the email again</button>`:""}${FB.msg?`<div class="smsg${/^(📧|✓)/.test(FB.msg)?" ok":""}">${esc(FB.msg)}</div>`:""}
+  <button class="linkb" data-a="sout2">Sign out</button></div>`}
 const api=()=>window.pywebview&&window.pywebview.api;
 function autosave(){clearTimeout(bt);bt=setTimeout(()=>{try{const a=api();if(a&&a.autosave)a.autosave(JSON.stringify(S))}catch(e){}},800)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push();autosave()}
@@ -777,7 +805,8 @@ function curIcon(t,id){const k=kid();if(t in newIc)return newIc[t];if(t==="task"
 function render(){
   const app=document.getElementById("app"),k=kid(),t=today();
   const keep=[...app.querySelectorAll("input:not([type=file]),select")].map(e=>({id:e.id,v:e.value})),ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:"";
-  if((MUST_SIGN||FB.want)&&!FB.user){document.body.classList.add("signing");app.innerHTML=signHtml();emojify(app);keep.forEach(x=>{const el=x.id&&document.getElementById(x.id);if(el&&x.v)el.value=x.v});if(aid){const el=document.getElementById(aid);if(el)el.focus()}return}
+  const lock=(MUST_SIGN||FB.want)&&!FB.user?signHtml:MUST_SIGN&&FB.user&&FB.access!=="ok"?(FB.access?waitHtml:()=>`<div class="signin"><div class="sbig">⭐</div><h2>Loading…</h2></div>`):null;
+  if(lock){document.body.classList.add("signing");app.innerHTML=lock();emojify(app);keep.forEach(x=>{const el=x.id&&document.getElementById(x.id);if(el&&x.v)el.value=x.v});if(aid){const el=document.getElementById(aid);if(el)el.focus()}return}
   document.body.classList.remove("signing");
   const pb=document.getElementById("pb");pb.innerHTML=parent?`🔓 Parent<span class="dk"> mode</span>`:"🔒 Parents";emojify(pb);pb.className="pbtn"+(parent?" on":"");
   let h=`<nav class="kids" aria-label="Pages"><button class="kid home${page==="home"?" sel":""}" data-a="home" aria-current="${page==="home"?"page":"false"}">🏠 Home</button>${S.kids.map(x=>{const on=page==="kid"&&x.id===k.id;return`<button class="kid${on?" sel":""}" style="--kc:${kcol(x)}" data-a="kid" data-id="${esc(x.id)}" aria-current="${on?"page":"false"}"><span class="ka">${ico(x.av)}</span>${esc(x.name)}</button>`}).join("")}</nav>`;
@@ -991,7 +1020,7 @@ function readImp(t){imp=null;try{const n=JSON.parse(t);if(n&&n.kids&&n.kids.leng
 async function importData(){try{const a=api();if(a&&a.import_data){const t=await a.import_data();if(t)readImp(t);return}}catch(e){}
   const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=()=>{const x=f.files[0];if(x)x.text().then(readImp)};f.click()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(pick||sndOpen)){pick=null;sndOpen=false;render()}});
-document.getElementById("app").onkeydown=e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;const m={gv:"gate",tn:"at",rn:"ar",rc:"ar",kn:"ak",pin:"pin",aem:"auth",apw:"auth"}[e.target.id];if(!m)return;e.preventDefault();const b=document.querySelector(`#app [data-a="${m}"]`);if(b)b.click()};
+document.getElementById("app").onkeydown=e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;const m={gv:"gate",tn:"at",rn:"ar",rc:"ar",kn:"ak",pin:"pin",aem:"auth",apw:"auth",acode:"codego",memail:"memadd",cname:"codemk"}[e.target.id];if(!m)return;e.preventDefault();const b=document.querySelector(`#app [data-a="${m}"]`);if(b)b.click()};
 document.getElementById("app").addEventListener("input",e=>{if(e.target.id==="svol"){SP.vol=+e.target.value;setVol();spSave()}});
 document.getElementById("app").addEventListener("change",e=>{if(e.target.id==="svol"){const m=mute;mute=false;sfx("ok",2);mute=m}});
 document.getElementById("app").onchange=e=>{const el=e.target;
@@ -1048,6 +1077,20 @@ document.getElementById("app").onclick=e=>{
   else if(a==="sshow"){FB.want=true;FB.mode="in";FB.msg="";parent=false;sfx("open");render();return}
   else if(a==="scancel"){FB.want=false;FB.msg="";sfx("close");render();return}
   else if(a==="sout"){if(!FB.sout){FB.sout=true;sfx("tap");render();return}FB.sout=false;signOut("");return}
+  else if(a==="sout2"){signOut("");return}
+  else if(a==="vchk"){checkVerified();return}
+  else if(a==="vsend"){sendVerify().then(()=>{FB.msg="📧 Sent again. Check your inbox (and spam).";render()},()=>{FB.msg="Couldn't send. Try again in a minute.";render()});return}
+  else if(a==="achk"){FB.busy=true;FB.msg="";render();fbStartUser().finally(()=>{FB.busy=false;if(FB.access!=="ok")FB.msg="Not yet. Ask the owner to let you in.";render()});return}
+  else if(a==="memadd"){const e=v("memail").trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){FB.amsg="That email doesn't look right.";render();return}wipe.push("memail");adm("PUT","members/"+ekey(e),true).then(()=>{FB.amsg="✓ "+e+" can get in now.";sfx("add")},()=>{FB.amsg="Couldn't save. Check the internet."}).then(fbAdmin);return}
+  else if(a==="memdel"){if(pend!=="memdel"+id){pend="memdel"+id;render();return}pend="";adm("DELETE","members/"+ekey(id)).then(()=>{FB.amsg=id+" can't get in any more.";sfx("del")},()=>{FB.amsg="Couldn't remove. Check the internet."}).then(fbAdmin);return}
+  else if(a==="reqok"){const r=FB.reqs[id];if(!r)return;adm("PUT","members/"+ekey(r.email),true).then(()=>adm("DELETE","requests/"+id)).then(()=>{FB.amsg="✓ "+r.email+" can get in now.";sfx("claim")},()=>{FB.amsg="Couldn't save. Check the internet."}).then(fbAdmin);return}
+  else if(a==="reqno"){adm("DELETE","requests/"+id).then(()=>{sfx("del")},()=>{}).then(fbAdmin);return}
+  else if(a==="memref"){fbAdmin();sfx("tap");return}
+  else if(a==="codego"){const c=String(v("acode")).toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==8){FB.msg="The code has 8 letters and numbers, like ABCD-1234.";render();return}codeCall(c.slice(0,4)+"-"+c.slice(4));return}
+  else if(a==="codemk"){const nm=v("cname").trim();if(!nm){FB.cmsg="Type their name first.";render();return}const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint32Array(8));let c="";r.forEach((x,i)=>{c+=A[x%A.length];if(i===3)c+="-"});
+    wipe.push("cname");adm("PUT","codes/"+c,{name:nm.slice(0,30),t:Date.now()}).then(()=>{FB.newCode=c;FB.cmsg="Give this code to "+nm+".";sfx("add")},()=>{FB.cmsg="Couldn't make a code. Check the internet."}).then(fbAdmin);return}
+  else if(a==="codedel"){if(pend!=="codedel"+id){pend="codedel"+id;render();return}pend="";adm("DELETE","codes/"+id).then(()=>{if(FB.newCode===id)FB.newCode="";FB.cmsg="Code removed. Whoever used it is out.";sfx("del")},()=>{FB.cmsg="Couldn't remove. Check the internet."}).then(fbAdmin);return}
+  else if(a==="codecopy"){const c=FB.newCode;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{FB.cmsg="Copied ✓"},()=>{FB.cmsg="Write down: "+c}).then(render);return}
   else if(a==="thm"){setTheme(b.dataset.v);sfx("pick");buddy("Ooh, pretty! 🎨");render();return}
   else if(a==="box"){const kk=S.kids.find(x=>x.id===b.dataset.k);if(kk)openBox(kk,b);return}
   else if(a==="sx"){sndOpen=false;sfx("close");render();return}
@@ -1067,45 +1110,72 @@ async function onPw(){const a=api();if(pwReady||!a||!a.load_backup)return;pwRead
   autosave();
 }catch(e){}}
 window.addEventListener("pywebviewready",onPw);onPw();
-/* ---------- Accounts (Firebase Auth REST) + per-account sync (Realtime Database REST + live stream) ---------- */
+/* ---------- Accounts (Firebase Auth REST) + one shared family, open only to people the owner lets in ----------
+   Database layout: family {t,json} · members {email,with,commas: true} · codes {CODE: {name,t}} · requests {uid: {email,t}} · redeem {uid: CODE}
+   The real lock is the database rules (owner email, members list, codes); this page only shows the right screens. */
+const jwt=t=>{try{let p=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");while(p.length%4)p+="=";return JSON.parse(decodeURIComponent(escape(atob(p))))}catch(e){return{}}};
 async function fbTok(force){const u=FB.user;if(!u)throw 0;if(!force&&u.id&&u.exp>Date.now()+90000)return u.id;
   const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB_CFG.apiKey}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(u.refresh)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(JSON.stringify(d)))signOut("Please sign in again.");throw 0}
   u.id=d.id_token;u.refresh=d.refresh_token;u.exp=Date.now()+(+d.expires_in||3600)*1000;fbSave();return u.id}
-async function fbUrl(force){const t=await fbTok(force);return`${FB_CFG.dbUrl}/users/${FB.user.uid}.json?auth=${encodeURIComponent(t)}`}
+const dbu=async(p,force)=>`${FB_CFG.dbUrl}/${p}.json?auth=${encodeURIComponent(await fbTok(force))}`;
+async function req(method,p,body){const o={method,headers:{"Content-Type":"application/json"}};if(body!==undefined)o.body=JSON.stringify(body);
+  let r=await fetch(await dbu(p),o);if(r.status===401||r.status===403)r=await fetch(await dbu(p,true),o);return r}
+const adm=(m,p,b)=>req(m,p,b).then(r=>{if(!r.ok)throw 0});
+async function idt(ep,body){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${ep}?key=${FB_CFG.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const c=String((d.error&&d.error.message)||"").split(/[ :]/)[0];throw AERR[c]||"Something went wrong. Please try again."}return d}
+function setUser(d,email){FB.user={email:String(d.email||email||"").toLowerCase(),uid:d.localId,id:d.idToken,refresh:d.refreshToken,exp:Date.now()+(+d.expiresIn||3600)*1000,anon:!(d.email||email)};FB.last="";FB.t=0;FB.access="";fbSave()}
+function welcome(){FB.want=false;FB.busy=false;FB.msg="";render();if(FB.access==="ok"){sfx("unlock");buddy("Welcome! 👋")}}
 async function authCall(mode,email,pw){FB.busy=true;FB.msg="";render();
-  try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${mode==="up"?"signUp":"signInWithPassword"}?key=${FB_CFG.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
-    const d=await r.json().catch(()=>({}));if(!r.ok){const c=String((d.error&&d.error.message)||"").split(/[ :]/)[0];throw AERR[c]||"Couldn't sign in. Please try again."}
-    FB.user={email:d.email||email,uid:d.localId,id:d.idToken,refresh:d.refreshToken,exp:Date.now()+(+d.expiresIn||3600)*1000};FB.last="";FB.t=0;fbSave();
-    await fbFirst();FB.busy=false;FB.want=false;FB.msg="";render();fbListen();fbLabel();sfx("unlock");buddy(mode==="up"?"Welcome to the family! 🎉":"Welcome back! 👋")}
-  catch(e){FB.busy=false;if(typeof e==="string")FB.msg=e;else if(FB.user){FB.msg="";}else FB.msg="Couldn't reach the internet. Try again.";sfx("wrong");render()}}
-async function resetPw(email){try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FB_CFG.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestType:"PASSWORD_RESET",email})});
-  const d=await r.json().catch(()=>({}));if(!r.ok){const c=String((d.error&&d.error.message)||"").split(/[ :]/)[0];throw AERR[c]||"Couldn't send the email."}FB.msg="📧 Check your email for a link to make a new password."}catch(e){FB.msg=typeof e==="string"?e:"Couldn't reach the internet. Try again."}render()}
-/* first sign-in on this device: the account's saved data wins; a brand-new account gets this device's data */
-async function fbFirst(){const r=await fetch(await fbUrl());if(!r.ok)throw 0;const d=await r.json();if(d&&d.json){FB.last="";fbApply(d)}else await fbPut(true)}
-function signOut(msg){if(FB.es){FB.es.close();FB.es=null}clearTimeout(FB.tm);FB.user=null;FB.last="";FB.t=0;FB.dirty=false;fbSave();
-  try{localStorage.removeItem(KEY)}catch(e){}S=seed();sel=S.kids[0].id;page="home";parent=false;gate=null;FB.msg=msg||"";FB.mode="in";render();fbLabel()}
+  try{const d=await idt(mode==="up"?"signUp":"signInWithPassword",{email,password:pw,returnSecureToken:true});setUser(d,email);
+    if(mode==="up")await sendVerify().catch(()=>{});await fbStartUser();welcome()}
+  catch(e){FB.busy=false;FB.msg=typeof e==="string"?e:"Couldn't reach the internet. Try again.";sfx("wrong");render()}}
+async function codeCall(code){FB.busy=true;FB.msg="";render();
+  try{if(!FB.user||!FB.user.anon)setUser(await idt("signUp",{returnSecureToken:true}),"");
+    const r=await req("PUT","redeem/"+FB.user.uid,code);if(!r.ok)throw"That code doesn't work. Check it with the family owner.";
+    await fbStartUser();welcome()}
+  catch(e){FB.busy=false;FB.msg=typeof e==="string"?e:"Couldn't reach the internet. Try again.";if(FB.user&&FB.user.anon&&FB.access!=="ok"){FB.user=null;FB.access="";fbSave()}sfx("wrong");render()}}
+async function sendVerify(){await idt("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:await fbTok()})}
+async function checkVerified(){FB.busy=true;FB.msg="";render();try{await fbTok(true);await fbStartUser()}catch(e){}FB.busy=false;
+  if(FB.access==="unverified")FB.msg="Not confirmed yet. Tap the link in the email first (check spam too).";render();if(FB.access==="ok"){sfx("unlock");buddy("Welcome! 👋")}}
+async function resetPw(email){try{await idt("sendOobCode",{requestType:"PASSWORD_RESET",email});FB.msg="📧 Check your email for a link to make a new password."}catch(e){FB.msg=typeof e==="string"?e:"Couldn't reach the internet. Try again."}render()}
+/* works out what this signed-in person may do: confirm email → has access? → load the family */
+async function fbStartUser(){const u=FB.user;if(!u)return;await fbTok();
+  if(!u.anon&&!jwt(FB.user.id).email_verified){await fbTok(true).catch(()=>{});if(!jwt(FB.user.id).email_verified){FB.access="unverified";fbSave();fbLabel();return}}
+  const r=await req("GET","family");
+  if(r.status===401||r.status===403){FB.access="none";FB.owner=false;fbSave();if(FB.es){FB.es.close();FB.es=null}
+    if(!u.anon)req("PUT","requests/"+u.uid,{email:u.email,t:Date.now()}).catch(()=>{});fbLabel();return}
+  if(!r.ok)throw 0;
+  FB.access="ok";fbSave();const d=await r.json();if(d&&d.json){FB.last="";fbApply(d)}else await fbPut(true);
+  fbListen();fbAdmin();fbLabel()}
+function fbAdmin(){if(!FB.user||FB.user.anon||FB.access!=="ok")return;
+  Promise.all(["members","requests","codes"].map(p=>req("GET",p))).then(async([a,b,c])=>{if(!a.ok){FB.owner=false;return}
+    FB.owner=true;FB.members=(await a.json())||{};FB.reqs=b.ok?(await b.json())||{}:{};FB.codes=c.ok?(await c.json())||{}:{}}).catch(()=>{}).then(()=>render())}
+function signOut(msg){if(FB.es){FB.es.close();FB.es=null}clearTimeout(FB.tm);clearTimeout(FB.rt);
+  Object.assign(FB,{user:null,last:"",t:0,dirty:false,access:"",owner:false,members:{},reqs:{},codes:{},newCode:"",amsg:"",cmsg:"",msg:msg||"",mode:"in"});fbSave();
+  try{localStorage.removeItem(KEY)}catch(e){}S=seed();sel=S.kids[0].id;page="home";parent=false;gate=null;render();fbLabel()}
 function fbApply(d){if(!d||!d.json||d.json===FB.last)return false;try{const n=JSON.parse(d.json);if(!n||!n.kids||!n.kids.length)return false;S=fix(n);FB.last=d.json;FB.t=d.t||0;fbSave();
   if(!S.kids.some(k=>k.id===sel)){sel=S.kids[0].id;page="home"}try{localStorage.setItem(KEY,d.json)}catch(e){}autosave();return true}catch(e){return false}}
-async function fbPut(now){const j=JSON.stringify(S);if(j===FB.last&&!now)return;const t=Date.now(),body=JSON.stringify({t,json:j});
-  try{let r=await fetch(await fbUrl(),{method:"PUT",headers:{"Content-Type":"application/json"},body});
-    if(r.status===401)r=await fetch(await fbUrl(true),{method:"PUT",headers:{"Content-Type":"application/json"},body});
-    if(!r.ok)throw 0;FB.last=j;FB.t=t;FB.err=false;fbSave();fbLabel()}catch(e){FB.err=true;fbLabel();throw e}}
-function fbPush(){if(!fbOn())return;FB.dirty=true;clearTimeout(FB.tm);FB.tm=setTimeout(()=>fbPut().then(()=>{FB.dirty=false},()=>{FB.tm=setTimeout(fbPush,8000)}),500)}
-async function fbPull(){if(!fbOn()||FB.dirty)return;try{const r=await fetch(await fbUrl());if(!r.ok)throw 0;const d=await r.json();
+async function fbPut(now){const j=JSON.stringify(S);if(j===FB.last&&!now)return;const t=Date.now();
+  try{const r=await req("PUT","family",{t,json:j});if(r.status===401||r.status===403){lost();throw 0}if(!r.ok)throw 0;FB.last=j;FB.t=t;FB.err=false;fbSave();fbLabel()}catch(e){FB.err=true;fbLabel();throw e}}
+function lost(){if(FB.access!=="ok")return;FB.access="none";fbSave();if(FB.es){FB.es.close();FB.es=null}render();fbLabel()}
+const fbOk=()=>fbOn()&&FB.access==="ok";
+function fbPush(){if(!fbOk())return;FB.dirty=true;clearTimeout(FB.tm);FB.tm=setTimeout(()=>fbPut().then(()=>{FB.dirty=false},()=>{if(fbOk())FB.tm=setTimeout(fbPush,8000)}),500)}
+async function fbPull(){if(!fbOk()||FB.dirty)return;try{const r=await req("GET","family");if(r.status===401||r.status===403){lost();return}if(!r.ok)throw 0;const d=await r.json();
   if(d&&d.t>=FB.t&&!FB.dirty&&fbApply(d))render();FB.err=false}catch(e){FB.err=true}fbLabel()}
-async function fbListen(force){if(!fbOn()||!window.EventSource)return;if(FB.es)FB.es.close();FB.es=null;clearTimeout(FB.rt);
-  let u;try{u=await fbUrl(force)}catch(e){FB.rt=setTimeout(()=>fbListen(true),30000);return}
+async function fbListen(force){if(!fbOk()||!window.EventSource)return;if(FB.es)FB.es.close();FB.es=null;clearTimeout(FB.rt);
+  let u;try{u=await dbu("family",force)}catch(e){FB.rt=setTimeout(()=>fbListen(true),30000);return}
   const es=new EventSource(u);FB.es=es;const on=()=>fbPull();es.addEventListener("put",on);es.addEventListener("patch",on);
   const again=()=>{es.close();if(FB.es===es){FB.es=null;FB.rt=setTimeout(()=>fbListen(true),3000)}};
-  es.addEventListener("auth_revoked",again);es.addEventListener("cancel",again);
+  es.addEventListener("auth_revoked",again);es.addEventListener("cancel",()=>{es.close();FB.es=null;fbPull()});
   es.onerror=()=>{FB.err=true;fbLabel()};es.onopen=()=>{FB.err=false;fbLabel()};
   FB.rt=setTimeout(()=>fbListen(true),50*60000)}   /* tokens last an hour: reconnect with a fresh one */
-function fbLabel(){const el=document.getElementById("sy");if(!el||window.claude)return;el.textContent=fbOn()?(FB.err?"⚠️ Offline, will sync when back":"☁️ Synced · "+FB.user.email):"📱 This device only";emojify(el)}
+function fbLabel(){const el=document.getElementById("sy");if(!el||window.claude)return;el.textContent=fbOk()?(FB.err?"⚠️ Offline, will sync when back":"☁️ Synced"+(FB.user.anon?"":" · "+FB.user.email)):"📱 This device only";emojify(el)}
 if(AUTH_READY){
-  if(FB.user){fbPull();fbListen()}fbLabel();if(MUST_SIGN&&!FB.user)render();
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fbPull()});setInterval(fbPull,60000)}
+  if(FB.user)fbStartUser().catch(()=>{if(!FB.access){FB.access="none";FB.msg="Couldn't connect. Check the internet, then tap Check again."}}).then(()=>render());fbLabel();if(MUST_SIGN)render();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){fbPull();if(FB.user&&FB.access!=="ok"&&FB.access!=="unverified")fbStartUser().catch(()=>{}).then(()=>render());fbAdmin()}});
+  setInterval(()=>{fbPull();if(FB.owner)fbAdmin()},60000)}
 (async()=>{try{
   if(!window.claude)return;const db=await claude.use("db");if(!db)return;
   const r=db.doc("chores/state");let first=true;
