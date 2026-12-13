@@ -199,6 +199,10 @@ body{background:transparent}
 .sgo{width:100%;font-size:21px!important;padding:10px!important;margin-top:6px;background:linear-gradient(135deg,#ffe08a,#ffb3cf)!important}
 .linkb{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:16px;margin-top:10px;padding:4px 8px}
 .smsg{margin-top:10px;font-weight:700;color:#b8262a;background:#ffeef0;border-radius:12px;padding:6px 10px}.smsg.ok{color:#1e7a4a;background:#e2f7ec}
+#upd{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);z-index:90;width:min(440px,calc(100% - 24px));background:linear-gradient(135deg,#fff3b0,#ffd3e2);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:10px 12px;display:flex;gap:10px;align-items:center;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#upd.on{transform:translate(-50%,0)}#upd .ui{font-size:34px;animation:wig 1.2s ease-in-out infinite}#upd .ut{flex:1;min-width:0}#upd b{display:block;font-size:17px}#upd small{display:block;font-weight:700;opacity:.8;line-height:1.25}
+#upd .ug{background:var(--mint);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--ink);white-space:nowrap}#upd .ux{background:none;border:0;font-size:18px;cursor:pointer;padding:4px}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.1)}}
 .code{font-family:ui-monospace,Consolas,monospace;letter-spacing:1px}.code.big{font-size:24px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:2px 12px}
 .newcode{margin-top:8px;align-items:center}.reqs{background:#fff8e0;border:2px dashed var(--ink);border-radius:14px;padding:8px;margin:8px 0}
 /* ---- theme scenery ---- */
@@ -431,6 +435,7 @@ input[type=number]{width:80px}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.task,.bar i,.hc{transition:none}}
 @media(max-width:420px){.task{font-size:20px;padding:10px 12px;gap:10px}.task .ic{font-size:32px}.badge{width:92px;height:92px}.badge b{font-size:36px}.hero h2{font-size:19px}.dp b{font-size:17px}.nav{width:30px}.home{grid-template-columns:1fr 1fr}.hc .hav{width:76px;height:76px;font-size:40px}.hc .hn{font-size:20px}}
 </style>
+<script>window.APP_VER="0d34f176cd"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd3e2">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1173,6 +1178,15 @@ async function fbListen(force){if(!fbOk()||!window.EventSource)return;if(FB.es)F
   es.onerror=()=>{FB.err=true;fbLabel()};es.onopen=()=>{FB.err=false;fbLabel()};
   FB.rt=setTimeout(()=>fbListen(true),50*60000)}   /* tokens last an hour: reconnect with a fresh one */
 function fbLabel(){const el=document.getElementById("sy");if(!el||window.claude)return;el.textContent=fbOk()?(FB.err?"⚠️ Offline, will sync when back":"☁️ Synced"+(FB.user.anon?"":" · "+FB.user.email)):"📱 This device only";emojify(el)}
+/* ---------- "New update!" banner (website only: build_site.py sets APP_VER and writes version.json) ---------- */
+function checkUpd(){if(!window.APP_VER||window.claude||!navigator.onLine)return;
+  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.v&&d.v!==APP_VER&&d.v!==sessionStorage.getItem("kc.updLater"))showUpd(d)}).catch(()=>{})}
+function showUpd(d){let el=document.getElementById("upd");if(!el){el=document.createElement("div");el.id="upd";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.innerHTML=`<span class="ui">🎁</span><span class="ut"><b>New update!</b><small>${esc(d.notes||"New things are ready for you.")}</small></span><button class="ug">✨ Update</button><button class="ux" aria-label="Later">✕</button>`;emojify(el);
+  el.querySelector(".ug").onclick=async()=>{el.querySelector(".ug").textContent="⏳";try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update().catch(()=>{});const ks=await caches?.keys?.();if(ks)await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
+  el.querySelector(".ux").onclick=()=>{sessionStorage.setItem("kc.updLater",d.v);el.classList.remove("on")};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add("on");try{sfx("level")}catch(e){}}))}
+if(window.APP_VER){setTimeout(checkUpd,3000);setInterval(checkUpd,5*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()})}
 if(AUTH_READY){
   if(FB.user)fbStartUser().catch(()=>{if(!FB.access){FB.access="none";FB.msg="Couldn't connect. Check the internet, then tap Check again."}}).then(()=>render());fbLabel();if(MUST_SIGN)render();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){fbPull();if(FB.user&&FB.access!=="ok"&&FB.access!=="unverified")fbStartUser().catch(()=>{}).then(()=>render());fbAdmin()}});
