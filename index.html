@@ -435,7 +435,7 @@ input[type=number]{width:80px}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.task,.bar i,.hc{transition:none}}
 @media(max-width:420px){.task{font-size:20px;padding:10px 12px;gap:10px}.task .ic{font-size:32px}.badge{width:92px;height:92px}.badge b{font-size:36px}.hero h2{font-size:19px}.dp b{font-size:17px}.nav{width:30px}.home{grid-template-columns:1fr 1fr}.hc .hav{width:76px;height:76px;font-size:40px}.hc .hn{font-size:20px}}
 </style>
-<script>window.APP_VER="870cd4597d"</script>
+<script>window.APP_VER="ac38f3323a"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd3e2">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1156,6 +1156,8 @@ async function fbStartUser(){const u=FB.user;if(!u)return;await fbTok();
   FB.access="ok";fbSave();const d=await r.json();if(d&&d.json){FB.last="";fbApply(d)}else{
     /* one-time move: the old version kept everything in one shared "family" spot that only the owner can still open */
     let moved=false;if(!u.anon){try{const o=await req("GET","family");if(o.ok){const fd=await o.json();if(fd&&fd.json){FB.last="";moved=fbApply(fd)}}}catch(e){}}
+    /* a brand-new account starts empty: never copy what this device holds (it may be someone else's kids) */
+    if(!moved){S=seed();sel=S.kids[0].id;page="home";parent=false;gate=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
     await fbPut(true);if(moved)req("DELETE","family").catch(()=>{})}
   fbListen();fbAdmin();fbLabel()}
 function fbAdmin(){if(!FB.user||FB.user.anon||FB.access!=="ok")return;
