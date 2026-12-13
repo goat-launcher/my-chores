@@ -435,8 +435,18 @@ input[type=number]{width:80px}
 @keyframes pop{to{transform:translate(var(--dx),-140px) scale(1.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.task,.bar i,.hc{transition:none}}
 @media(max-width:420px){.task{font-size:20px;padding:10px 12px;gap:10px}.task .ic{font-size:32px}.badge{width:92px;height:92px}.badge b{font-size:36px}.hero h2{font-size:19px}.dp b{font-size:17px}.nav{width:30px}.home{grid-template-columns:1fr 1fr}.hc .hav{width:76px;height:76px;font-size:40px}.hc .hn{font-size:20px}}
+/* chores as a top-to-bottom list on every device */
+.board .tiles{grid-template-columns:1fr!important;gap:10px}
+.board .tile{flex-direction:row;justify-content:flex-start;text-align:left;min-height:0!important;padding:10px 14px;gap:14px;font-size:20px}
+.board .tile .tk{position:static;order:1;flex:none;width:36px;height:36px;font-size:19px}
+.board .tile .ic{order:2;flex:none;font-size:44px!important}
+.board .tile .ic .ph{width:50px;height:50px}
+.board .tile .tn{order:3;flex:1;min-width:0}
+.board .tile .tp{position:static;order:4;flex:none;font-size:15px;padding:2px 8px}
+.board .tile:hover,.board .tile:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg)*.3)) translateY(-2px) scale(1.01)}
+@media(max-width:520px){.board .tile{font-size:18px;padding:9px 12px;gap:11px}.board .tile .ic{font-size:38px!important}.board .tile .tk{width:32px;height:32px}}
 </style>
-<script>window.APP_VER="050a2d0e84"</script>
+<script>window.APP_VER="19c53c66d3"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd3e2">
 <meta name="mobile-web-app-capable" content="yes">
