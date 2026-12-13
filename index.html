@@ -435,7 +435,7 @@ input[type=number]{width:80px}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.task,.bar i,.hc{transition:none}}
 @media(max-width:420px){.task{font-size:20px;padding:10px 12px;gap:10px}.task .ic{font-size:32px}.badge{width:92px;height:92px}.badge b{font-size:36px}.hero h2{font-size:19px}.dp b{font-size:17px}.nav{width:30px}.home{grid-template-columns:1fr 1fr}.hc .hav{width:76px;height:76px;font-size:40px}.hc .hn{font-size:20px}}
 </style>
-<script>window.APP_VER="0d34f176cd"</script>
+<script>window.APP_VER="870cd4597d"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd3e2">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1153,7 +1153,10 @@ async function fbStartUser(){const u=FB.user;if(!u)return;await fbTok();
   if(r.status===401||r.status===403){FB.access="none";FB.owner=false;fbSave();if(FB.es){FB.es.close();FB.es=null}
     if(!u.anon)req("PUT","requests/"+u.uid,{email:u.email,t:Date.now()}).catch(()=>{});fbLabel();return}
   if(!r.ok)throw 0;
-  FB.access="ok";fbSave();const d=await r.json();if(d&&d.json){FB.last="";fbApply(d)}else await fbPut(true);
+  FB.access="ok";fbSave();const d=await r.json();if(d&&d.json){FB.last="";fbApply(d)}else{
+    /* one-time move: the old version kept everything in one shared "family" spot that only the owner can still open */
+    let moved=false;if(!u.anon){try{const o=await req("GET","family");if(o.ok){const fd=await o.json();if(fd&&fd.json){FB.last="";moved=fbApply(fd)}}}catch(e){}}
+    await fbPut(true);if(moved)req("DELETE","family").catch(()=>{})}
   fbListen();fbAdmin();fbLabel()}
 function fbAdmin(){if(!FB.user||FB.user.anon||FB.access!=="ok")return;
   Promise.all(["members","requests","codes"].map(p=>req("GET",p))).then(async([a,b,c])=>{if(!a.ok){FB.owner=false;return}
