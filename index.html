@@ -666,10 +666,10 @@ function signHtml(){if(FB.mode==="code")return`<div class="signin"><div class="s
   <button class="linkb" data-a="smode" data-v="code">🎟️ Have an access code?</button>
   ${MUST_SIGN?"":`<button class="linkb" data-a="scancel">Not now</button>`}</div>`}
 function syncPanel(){if(!AUTH_READY)return"";const u=FB.user,ok=u&&FB.access==="ok";
-  let h=`<div class="panel"><h4>👤 Account</h4>${u?`<div>Signed in ${u.anon?"with an <b>🎟️ access code</b>":`as <b>${esc(u.email)}</b>`}${FB.owner?` <span class="pill">👑 Owner</span>`:""}</div><div class="mut">${ok?"The family's kids, chores and stars are synced to every device you sign in on.":FB.access==="unverified"?"Confirm your email to start syncing.":"Waiting for the owner to give this account access."}</div><div class="row" style="margin-top:8px"><button class="sm warn" data-a="sout">${FB.sout?"Tap again to sign out":"Sign out"}</button></div>`
+  let h=`<div class="panel"><h4>👤 Account</h4>${u?`<div>Signed in ${u.anon?"with an <b>🎟️ access code</b>":`as <b>${esc(u.email)}</b>`}${FB.owner?` <span class="pill">👑 Owner</span>`:""}</div><div class="mut">${ok?"Your own kids, chores, photos and stars. They're private to your account and synced to every device you sign in on.":FB.access==="unverified"?"Confirm your email to start syncing.":"Waiting for the owner to give this account access."}</div><div class="row" style="margin-top:8px"><button class="sm warn" data-a="sout">${FB.sout?"Tap again to sign out":"Sign out"}</button></div>`
     :`<div class="mut">Sign in to keep this device in sync with your other phones, iPads and computers.</div><div class="row" style="margin-top:8px"><button class="sm" data-a="sshow">🔓 Sign in</button></div>`}${FB.msg&&u?`<div class="mut">${esc(FB.msg)}</div>`:""}</div>`;
   if(FB.owner){const M=Object.keys(FB.members||{}).map(unkey).sort(),R=Object.entries(FB.reqs||{});
-    h+=`<div class="panel"><h4>🔐 Who can get in</h4><div class="mut">Only these people can open the app. Nobody else can get in, even with the link.</div>
+    h+=`<div class="panel"><h4>🔐 Who can get in</h4><div class="mut">Only these people can open the app. Each one has their own private account: you can't see their kids, photos or stars, and they can't see yours.</div>
     ${R.length?`<div class="reqs"><b>🙋 Asking to join</b>${R.map(([uid,r])=>`<div class="mt"><div class="top"><span class="n">${esc(r&&r.email||"?")}</span><button class="sm" data-a="reqok" data-id="${esc(uid)}">✓ Let in</button><button class="sm warn" data-a="reqno" data-id="${esc(uid)}">✕</button></div></div>`).join("")}</div>`:""}
     <div class="mt"><div class="top"><span class="n">👑 ${esc(FB.user.email)} <span class="mut">(you)</span></span></div></div>
     ${M.filter(e=>e!==FB.user.email.toLowerCase()).map(e=>`<div class="mt"><div class="top"><span class="n">👤 ${esc(e)}</span><button class="sm warn" data-a="memdel" data-id="${esc(e)}">${pend==="memdel"+e?"Remove?":"Remove"}</button></div></div>`).join("")}
@@ -1119,6 +1119,7 @@ async function fbTok(force){const u=FB.user;if(!u)throw 0;if(!force&&u.id&&u.exp
   const d=await r.json().catch(()=>({}));
   if(!r.ok){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(JSON.stringify(d)))signOut("Please sign in again.");throw 0}
   u.id=d.id_token;u.refresh=d.refresh_token;u.exp=Date.now()+(+d.expires_in||3600)*1000;fbSave();return u.id}
+const mine=()=>"users/"+FB.user.uid;
 const dbu=async(p,force)=>`${FB_CFG.dbUrl}/${p}.json?auth=${encodeURIComponent(await fbTok(force))}`;
 async function req(method,p,body){const o={method,headers:{"Content-Type":"application/json"}};if(body!==undefined)o.body=JSON.stringify(body);
   let r=await fetch(await dbu(p),o);if(r.status===401||r.status===403)r=await fetch(await dbu(p,true),o);return r}
@@ -1143,7 +1144,7 @@ async function resetPw(email){try{await idt("sendOobCode",{requestType:"PASSWORD
 /* works out what this signed-in person may do: confirm email → has access? → load the family */
 async function fbStartUser(){const u=FB.user;if(!u)return;await fbTok();
   if(!u.anon&&!jwt(FB.user.id).email_verified){await fbTok(true).catch(()=>{});if(!jwt(FB.user.id).email_verified){FB.access="unverified";fbSave();fbLabel();return}}
-  const r=await req("GET","family");
+  const r=await req("GET",mine());
   if(r.status===401||r.status===403){FB.access="none";FB.owner=false;fbSave();if(FB.es){FB.es.close();FB.es=null}
     if(!u.anon)req("PUT","requests/"+u.uid,{email:u.email,t:Date.now()}).catch(()=>{});fbLabel();return}
   if(!r.ok)throw 0;
@@ -1158,14 +1159,14 @@ function signOut(msg){if(FB.es){FB.es.close();FB.es=null}clearTimeout(FB.tm);cle
 function fbApply(d){if(!d||!d.json||d.json===FB.last)return false;try{const n=JSON.parse(d.json);if(!n||!n.kids||!n.kids.length)return false;S=fix(n);FB.last=d.json;FB.t=d.t||0;fbSave();
   if(!S.kids.some(k=>k.id===sel)){sel=S.kids[0].id;page="home"}try{localStorage.setItem(KEY,d.json)}catch(e){}autosave();return true}catch(e){return false}}
 async function fbPut(now){const j=JSON.stringify(S);if(j===FB.last&&!now)return;const t=Date.now();
-  try{const r=await req("PUT","family",{t,json:j});if(r.status===401||r.status===403){lost();throw 0}if(!r.ok)throw 0;FB.last=j;FB.t=t;FB.err=false;fbSave();fbLabel()}catch(e){FB.err=true;fbLabel();throw e}}
+  try{const r=await req("PUT",mine(),{t,json:j});if(r.status===401||r.status===403){lost();throw 0}if(!r.ok)throw 0;FB.last=j;FB.t=t;FB.err=false;fbSave();fbLabel()}catch(e){FB.err=true;fbLabel();throw e}}
 function lost(){if(FB.access!=="ok")return;FB.access="none";fbSave();if(FB.es){FB.es.close();FB.es=null}render();fbLabel()}
 const fbOk=()=>fbOn()&&FB.access==="ok";
 function fbPush(){if(!fbOk())return;FB.dirty=true;clearTimeout(FB.tm);FB.tm=setTimeout(()=>fbPut().then(()=>{FB.dirty=false},()=>{if(fbOk())FB.tm=setTimeout(fbPush,8000)}),500)}
-async function fbPull(){if(!fbOk()||FB.dirty)return;try{const r=await req("GET","family");if(r.status===401||r.status===403){lost();return}if(!r.ok)throw 0;const d=await r.json();
+async function fbPull(){if(!fbOk()||FB.dirty)return;try{const r=await req("GET",mine());if(r.status===401||r.status===403){lost();return}if(!r.ok)throw 0;const d=await r.json();
   if(d&&d.t>=FB.t&&!FB.dirty&&fbApply(d))render();FB.err=false}catch(e){FB.err=true}fbLabel()}
 async function fbListen(force){if(!fbOk()||!window.EventSource)return;if(FB.es)FB.es.close();FB.es=null;clearTimeout(FB.rt);
-  let u;try{u=await dbu("family",force)}catch(e){FB.rt=setTimeout(()=>fbListen(true),30000);return}
+  let u;try{u=await dbu(mine(),force)}catch(e){FB.rt=setTimeout(()=>fbListen(true),30000);return}
   const es=new EventSource(u);FB.es=es;const on=()=>fbPull();es.addEventListener("put",on);es.addEventListener("patch",on);
   const again=()=>{es.close();if(FB.es===es){FB.es=null;FB.rt=setTimeout(()=>fbListen(true),3000)}};
   es.addEventListener("auth_revoked",again);es.addEventListener("cancel",()=>{es.close();FB.es=null;fbPull()});
